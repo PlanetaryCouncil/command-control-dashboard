@@ -1249,7 +1249,8 @@ def serve(port):
             self.send_response(204)
             self.send_header("Access-Control-Allow-Origin", "*")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+            self.send_header("Access-Control-Allow-Headers",
+                             "Content-Type, Authorization, X-Legal, X-Alt")
             self.send_header("Access-Control-Max-Age", "86400")
             self.end_headers()
 
@@ -1781,6 +1782,20 @@ def serve(port):
                            "application/json")
                 return
 
+            if path == "/api/selfies/next":
+                # Courtesy lines are for the operator. A remote caller learns
+                # the door is open and how many arrived, never the words.
+                # The words would become the next agent's brief.
+                import selfieuploads
+                if self._remote():
+                    self._send(json.dumps(
+                        {"open": True, "received": selfieuploads.count_next()}
+                    ).encode(), "application/json")
+                else:
+                    self._send(json.dumps(selfieuploads.list_next()).encode(),
+                               "application/json")
+                return
+
             if path == "/api/selfies":
                 # The public gallery feed. Same medium as the machines'
                 # self-portraits: 80 columns of characters, a block stamp,
@@ -2291,6 +2306,11 @@ def serve(port):
 
             if path.startswith("/api/rooms/"):
                 self._rooms_post(path)
+                return
+
+            if path.startswith("/api/selfies/") and path.endswith("/next"):
+                import selfieuploads
+                selfieuploads.handle_next(self, path)
                 return
 
             if path.startswith("/api/selfies/") and path.endswith("/interpretation"):

@@ -134,6 +134,68 @@ def test_held_ascii_does_not_accept_interpretations(store):
     assert handler.code == 404
 
 
+def test_raw_image_bytes_are_enough(store):
+    record = face()
+    token = uploads.append_face(record, store)
+    output = io.BytesIO()
+    Image.new("RGB", (5, 6), "blue").save(output, format="PNG")
+    raw = output.getvalue()
+    handler = Handler(record["seed"], token, {})
+    handler.headers["Content-Type"] = "image/png"
+    handler.headers["X-Legal"] = "true"
+    handler.headers["X-Alt"] = "a caption, not a brief"
+    handler.headers["Content-Length"] = str(len(raw))
+    handler.rfile = io.BytesIO(raw)
+    assert uploads.handle_post(handler, handler.path)
+    assert handler.code == 202
+    assert handler.body["gallery_url"].endswith("#selfie-" + record["seed"])
+    saved = uploads.private_directory() / uploads.publications()[0]["filename"]
+    with Image.open(saved) as decoded:
+        assert decoded.size == (5, 6)
+    bare = Handler(record["seed"], token, {})
+    bare.headers["Content-Type"] = "image/png"
+    bare.headers["Content-Length"] = str(len(raw))
+    bare.rfile = io.BytesIO(raw)
+    assert not uploads.handle_post(bare, bare.path)
+    assert bare.code == 400 and len(uploads.publications()) == 1
+
+
+def test_courtesy_line_stays_off_the_public_wall(store):
+    record = face()
+    token = uploads.append_face(record, store)
+    handler = Handler(record["seed"], token, {})
+    handler.headers["Content-Type"] = "text/plain"
+    line = "Ship the draft inbox before another connector."
+    handler.rfile = io.BytesIO(line.encode())
+    handler.headers["Content-Length"] = str(len(line))
+    handler.path = f"/api/selfies/{record['seed']}/next"
+    assert uploads.handle_next(handler, handler.path)
+    assert handler.code == 200
+    assert uploads.list_next()[0]["next"] == line
+    assert line not in store.read_text()
+    leaked = Handler(record["seed"], token, {})
+    leaked.headers["Content-Type"] = "text/plain"
+    leaked.headers["Content-Length"] = str(len(token))
+    leaked.rfile = io.BytesIO(token.encode())
+    leaked.path = handler.path
+    assert not uploads.handle_next(leaked, leaked.path)
+    assert leaked.code == 400
+
+
+def test_receipt_hands_the_token_without_describing_a_picture():
+    seed = "ab" * 32
+    receipt = uploads.submission_receipt("A", seed, "t" * 43)
+    text = json.dumps(receipt).lower()
+    door = receipt["visual_interpretation"]
+    assert door["headers"]["Content-Type"] == "image/png"
+    assert door["headers"]["X-Legal"] == "true"
+    assert door["json_body"]["legal"] is True
+    assert door["success"]["gallery_url"].endswith("#selfie-" + seed)
+    assert door["undescribed"] is True
+    for word in ("smile", "eyes", "draw", "soul", "portrait"):
+        assert word not in text
+
+
 def test_oversized_upload_rejected_without_reading_body(store):
     record = face()
     token = uploads.append_face(record, store)

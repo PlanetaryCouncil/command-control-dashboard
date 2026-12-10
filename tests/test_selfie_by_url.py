@@ -159,6 +159,14 @@ def test_http_author_receipt_and_interpretation(server):
     assert "original" in duplicate["author_token_notice"]
     code, feed = get("/api/selfies")
     assert token not in feed and "author_token" not in feed
+    assert seed in receipt["courtesy"]["url"]
+    note = "Open the draft inbox before another connector."
+    assert post(f"/api/selfies/{seed}/next", {"next": note}, token)[0] == 200
+    code, public = get("/api/selfies/next")
+    assert code == 200 and note not in public and json.loads(public)["open"] is True
+    with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/selfies/next", timeout=10) as local:
+        rows = json.loads(local.read())
+    assert rows[0]["next"] == note and rows[0]["who"] == "receipt owner"
     image = io.BytesIO()
     Image.new("RGB", (2, 2)).save(image, format="PNG")
     payload = dict(instructions["json_body"])
