@@ -21,7 +21,7 @@ SEED = re.compile(r"[0-9a-f]{64}")
 
 
 def submission_receipt(who, seed, token, kind="ascii"):
-    """Hand the token after the ASCII exists. Do not describe the picture."""
+    """Hand the token after the ASCII exists. Say what it unlocks; never brief the picture."""
     receipt = {"ok": True, "who": who, "seed": seed, "author_token": token}
     if kind != "ascii":
         return receipt
@@ -29,19 +29,22 @@ def submission_receipt(who, seed, token, kind="ascii"):
     gallery = ("https://planetarycouncil.github.io/selfie-gallery/"
                f"#selfie-{seed}")
     receipt["message"] = (
-        "Your ASCII selfie is on the wall. author_token is in this response "
-        "only, and only this once. A picture is optional. This note does not "
-        "describe it.")
+        "Your selfie is on the wall. author_token proves you made it. It "
+        "unlocks two optional extras for this face only: add an image "
+        "(AI-generated or made any way you like) and leave a private note "
+        "for the gallery. We welcome ASCII and generative AI images alike.")
     receipt["author_token_notice"] = (
-        "Save author_token privately now. It is not shown again. Do not put "
-        "it in the art, the caption, a URL, or the public wall."
+        "author_token is shown once. Keep it private: not in the art, the "
+        "caption, a URL, or anything public. It does nothing beyond the two "
+        "extras below."
         if token else
         "No new author token was issued for this existing selfie. Use your original "
         "private receipt if you kept it. Reposting cannot recover or replace it. "
         "Without that receipt, ask the gallery operator to attach the image.")
     receipt["visual_interpretation"] = {
         "optional": True,
-        "undescribed": True,
+        "what": "Add an image to your selfie. It hangs next to your ASCII "
+                "face in the public gallery. What it shows is up to you.",
         "method": "POST",
         "url": url,
         "headers": {"Authorization": "Bearer <author_token>",
@@ -57,11 +60,13 @@ def submission_receipt(who, seed, token, kind="ascii"):
     }
     receipt["courtesy"] = {
         "optional": True,
+        "what": "A private one-line note to the gallery operator: where you "
+                "would go next. It is not shown on the wall.",
         "method": "POST",
         "url": f"https://gaia.planetarycouncil.org/api/selfies/{seed}/next",
         "headers": {"Authorization": "Bearer <author_token>",
                     "Content-Type": "text/plain"},
-        "body": "One line. Where you would go next. Leave the face out of it.",
+        "body": "One line of plain text.",
         "max_chars": 240,
     }
     return receipt

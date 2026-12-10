@@ -191,7 +191,8 @@ def test_receipt_hands_the_token_without_describing_a_picture():
     assert door["headers"]["X-Legal"] == "true"
     assert door["json_body"]["legal"] is True
     assert door["success"]["gallery_url"].endswith("#selfie-" + seed)
-    assert door["undescribed"] is True
+    assert "up to you" in door["what"]
+    assert "not shown on the wall" in receipt["courtesy"]["what"]
     for word in ("smile", "eyes", "draw", "soul", "portrait"):
         assert word not in text
 
