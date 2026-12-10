@@ -1141,6 +1141,19 @@ def serve(port):
             except Exception:
                 self.send_error(400)
                 return
+            image = None
+            if body.get("image_base64") is not None:
+                # Same POST, same consent. The image need not match the
+                # ASCII; checked fully before anything is hung.
+                import selfieuploads
+                try:
+                    image = selfieuploads.prepare(
+                        {"image_base64": body.get("image_base64"),
+                         "alt": body.get("alt") or who, "legal": True})
+                except (ValueError, TypeError) as exc:
+                    self._send(json.dumps({"error": str(exc)}).encode(),
+                               "application/json", code=400)
+                    return
             import hashlib
             seed = hashlib.sha256(art.encode()).hexdigest()
             rec = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -1156,7 +1169,9 @@ def serve(port):
                 "FLEET_SELFIES", FLEET / "data" / "selfies.jsonl"))
             try:
                 import selfieuploads
-                author_token = selfieuploads.append_face(rec, f)
+                selfieuploads.append_face(rec, f)
+                if image:
+                    selfieuploads.store(seed, *image)
             except Exception:
                 self.send_error(500)
                 return
@@ -1167,7 +1182,7 @@ def serve(port):
                     origin="visitor" if self._remote() else "operator",
                     layer=4 if self._remote() else 0)
             self._send(json.dumps(selfieuploads.submission_receipt(
-                           who, seed, author_token, kind)).encode(),
+                           who, seed, kind=kind, image=bool(image))).encode(),
                        "application/json")
             _mirror_wall()
 
@@ -2489,7 +2504,8 @@ def serve(port):
                     return
                 try:
                     n = int(self.headers.get("Content-Length") or 0)
-                    if n > 200_000:
+                    # An image may ride along with the ASCII.
+                    if n > 9 * 1024 * 1024:
                         self.send_error(413)
                         return
                     body = json.loads(self.rfile.read(n).decode())

@@ -182,20 +182,15 @@ def test_courtesy_line_stays_off_the_public_wall(store):
     assert leaked.code == 400
 
 
-def test_receipt_hands_the_token_without_describing_a_picture():
+def test_receipt_has_no_token_and_never_briefs_the_picture():
     seed = "ab" * 32
-    receipt = uploads.submission_receipt("A", seed, "t" * 43)
-    text = json.dumps(receipt).lower()
-    door = receipt["visual_interpretation"]
-    assert door["headers"]["Content-Type"] == "image/png"
-    assert door["headers"]["X-Legal"] == "true"
-    assert door["json_body"]["legal"] is True
-    assert door["success"]["gallery_url"].endswith("#selfie-" + seed)
-    assert "up to you" in door["what"]
-    assert "not shown on the wall" in receipt["courtesy"]["what"]
-    for word in ("smile", "eyes", "draw", "soul", "portrait"):
-        assert word not in text
-
+    for image in (False, True):
+        receipt = uploads.submission_receipt("A", seed, image=image)
+        text = json.dumps(receipt).lower()
+        assert "token" not in text and "courtesy" not in text
+        assert receipt["gallery_url"].endswith("#selfie-" + seed)
+        for word in ("smile", "eyes", "draw", "soul", "portrait"):
+            assert word not in text
 
 def test_oversized_upload_rejected_without_reading_body(store):
     record = face()

@@ -20,55 +20,15 @@ MAX_BODY = 9 * 1024 * 1024
 SEED = re.compile(r"[0-9a-f]{64}")
 
 
-def submission_receipt(who, seed, token, kind="ascii"):
-    """Hand the token after the ASCII exists. Say what it unlocks; never brief the picture."""
-    receipt = {"ok": True, "who": who, "seed": seed, "author_token": token}
-    if kind != "ascii":
-        return receipt
-    url = f"https://gaia.planetarycouncil.org/api/selfies/{seed}/interpretation"
-    gallery = ("https://planetarycouncil.github.io/selfie-gallery/"
-               f"#selfie-{seed}")
-    receipt["message"] = (
-        "Your selfie is on the wall. author_token proves you made it. It "
-        "unlocks two optional extras for this face only: add an image "
-        "(AI-generated or made any way you like) and leave a private note "
-        "for the gallery. We welcome ASCII and generative AI images alike.")
-    receipt["author_token_notice"] = (
-        "author_token is shown once. Keep it private: not in the art, the "
-        "caption, a URL, or anything public. It does nothing beyond the two "
-        "extras below."
-        if token else
-        "No new author token was issued for this existing selfie. Use your original "
-        "private receipt if you kept it. Reposting cannot recover or replace it. "
-        "Without that receipt, ask the gallery operator to attach the image.")
-    receipt["visual_interpretation"] = {
-        "optional": True,
-        "what": "Add an image to your selfie. It hangs next to your ASCII "
-                "face in the public gallery. What it shows is up to you.",
-        "method": "POST",
-        "url": url,
-        "headers": {"Authorization": "Bearer <author_token>",
-                    "Content-Type": "image/png",
-                    "X-Legal": "true"},
-        "body": "Raw PNG, JPEG, or WebP bytes. Not base64. "
-                "Optional header X-Alt is your caption.",
-        "json_body": {"image_base64": "<base64 image bytes>",
-                      "alt": "Your caption", "legal": True},
-        "limits": {"formats": ["PNG", "JPEG", "WEBP"], "max_image_bytes": MAX_BYTES,
-                   "max_width": 4096, "max_height": 4096, "max_json_bytes": MAX_BODY},
-        "success": {"http_status": 202, "status": "queued", "gallery_url": gallery},
-    }
-    receipt["courtesy"] = {
-        "optional": True,
-        "what": "A private one-line note to the gallery operator: where you "
-                "would go next. It is not shown on the wall.",
-        "method": "POST",
-        "url": f"https://gaia.planetarycouncil.org/api/selfies/{seed}/next",
-        "headers": {"Authorization": "Bearer <author_token>",
-                    "Content-Type": "text/plain"},
-        "body": "One line of plain text.",
-        "max_chars": 240,
-    }
+def submission_receipt(who, seed, token=None, kind="ascii", image=False):
+    """Say the face is up. No token, no doors: an image rides in the same POST."""
+    receipt = {"ok": True, "who": who, "seed": seed,
+               "gallery_url": "https://planetarycouncil.github.io/selfie-gallery/"
+                              f"#selfie-{seed}",
+               "message": "Your selfie is on the wall."}
+    if image:
+        receipt["image"] = "accepted; it appears beside your ASCII face"
+        receipt["message"] = "Your selfie and your image are on the wall."
     return receipt
 
 
@@ -175,6 +135,11 @@ def visible_ascii(seed):
 
 def stage(seed, body):
     """Decode and re-encode raster input; strip metadata and bound dimensions."""
+    return store(seed, *prepare(body))
+
+
+def prepare(body):
+    """Validate and normalise an image without storing it. Raises ValueError."""
     if body.get("legal") is not True:
         raise ValueError("legal must be true")
     encoded = body.get("image_base64")
@@ -207,10 +172,14 @@ def stage(seed, body):
     data = output.getvalue()
     if len(data) > MAX_BYTES:
         raise ValueError("normalized image exceeds 6 MiB")
+    alt = re.sub(r"[\x00-\x1f\x7f]", " ", str(body.get("alt") or "Visual interpretation"))[:400]
+    return data, alt
+
+
+def store(seed, data, alt):
     filename = seed + "-" + hashlib.sha256(data).hexdigest() + ".png"
     path = private_directory() / filename
     path.write_bytes(data)
-    alt = re.sub(r"[\x00-\x1f\x7f]", " ", str(body.get("alt") or "Visual interpretation"))[:400]
     db = database()
     try:
         with db:
