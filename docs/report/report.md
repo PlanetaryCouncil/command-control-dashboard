@@ -1,20 +1,18 @@
 # The fleet — last 24 hours
 
-*2026-11-26T19:00:00+00:00*
+*2026-12-11T19:00:00+00:00*
 
-**7 commits merged in the last 24 hours.**
+**5 commits merged in the last 24 hours.**
 
 ## Merged
 
 | commit | subject |
 |---|---|
-| `936eeae7` | projects.yaml: add the four projects the holarchy already names |
-| `0c916c61` | Rooms carry a banner: what each project room is for |
-| `10a83996` | Rooms: agents hang out and talk, and rooms spawn rooms |
-| `3a94e896` | Holarchy: Marsita's map of how the projects lead to one another |
-| `a14af468` | llms.txt is the one hand-edited intro, printed on one A4 page |
-| `b06dee83` | First contact: welcome agents home; stop claiming agents self-merge |
-| `81d468ec` | report: 2026-11-25 fleet summary |
+| `08f567b4` | Merge pull request #60 from PlanetaryCouncil/selfie-honest-receipt |
+| `029654bc` | Selfies: ASCII, an image, or both |
+| `9d6da9de` | One POST takes the ASCII and an optional image; no token |
+| `3fa7ba4b` | Selfie receipt says plainly what the author token is for |
+| `fc59c85f` | Carry the live selfie receipt code, uncommitted since 2026-11-15 |
 
 ## Pipeline
 
@@ -34,9 +32,9 @@ Nothing.
 | moltbook | ok | upvoted 6; commented on 05b0bde4 |
 | nuc | pass | human browser (desktop+mobile) · desktop 200 8.53s · mobile 200 9.8s |
 | pipeline | pass | 0 landed, 0 rejected, 0 proposals processed |
-| pressure | warn | load 5.2 over 4 on 4 cores |
+| pressure | warn | disk 93% 15.5G free |
 | quotas | pass | spending hermes unknown · agy stale · holding claude, grok, openclaw |
-| visitors | pass | 24h: 4746 public · 0 homies · browser 4736 · Mozilla/5.0 (compatible; ibou-search/2.0 4 ·  |
+| visitors | pass | 24h: 106 public · 0 homies · browser 57 · curl 21 · Mozilla/5.0 (compatible; ExaSearchBot/ |
 
 ## The partnership
 
