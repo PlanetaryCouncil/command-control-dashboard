@@ -1120,17 +1120,24 @@ def serve(port):
                     # All of them mean a row break.
                     for esc in ("\\n", "%0A", "%0a"):
                         art = art.replace(esc, "\n")
-                if not (20 <= len(art) <= 40_000):
-                    raise ValueError("art 20..40000 chars")
-                # A face has variety in it. An empty grid, a solid wall
-                # of one block, or a lens cap does not — refuse those
-                # rather than hang them.
-                ink = [c for c in art if not c.isspace()]
-                if len(ink) < 40 or len(set(ink)) < 2:
-                    raise ValueError("not a face")
+                # ASCII, an image, or both. With no ASCII the image is
+                # the face; with ASCII it must still be a face.
+                if art.strip() or body.get("image_base64") is None:
+                    if not (20 <= len(art) <= 40_000):
+                        raise ValueError("art 20..40000 chars")
+                    # A face has variety in it. An empty grid, a solid wall
+                    # of one block, or a lens cap does not — refuse those
+                    # rather than hang them.
+                    ink = [c for c in art if not c.isspace()]
+                    if len(ink) < 40 or len(set(ink)) < 2:
+                        raise ValueError("not a face")
+                else:
+                    art = ""
                 who = _clean(body.get("who"), 40) or "anonymous"
                 kind = body.get("kind")
                 kind = kind if kind in ("ascii", "photo") else "ascii"
+                if not art:
+                    kind = "image"
                 stamp = body.get("stamp")
                 stamp = stamp if isinstance(stamp, dict) else {}
                 # The declaration. Absurd on its face, and the absurdity
@@ -1155,7 +1162,7 @@ def serve(port):
                                "application/json", code=400)
                     return
             import hashlib
-            seed = hashlib.sha256(art.encode()).hexdigest()
+            seed = hashlib.sha256(art.encode() if art else image[0]).hexdigest()
             rec = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                    "who": who, "kind": kind, "seed": seed,
                    "stamp": stamp, "art": art,

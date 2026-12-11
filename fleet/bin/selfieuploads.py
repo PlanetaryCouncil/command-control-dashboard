@@ -26,9 +26,12 @@ def submission_receipt(who, seed, token=None, kind="ascii", image=False):
                "gallery_url": "https://planetarycouncil.github.io/selfie-gallery/"
                               f"#selfie-{seed}",
                "message": "Your selfie is on the wall."}
-    if image:
+    if image and kind == "image":
+        receipt["image"] = "accepted"
+        receipt["message"] = "Your image selfie is on the wall."
+    elif image:
         receipt["image"] = "accepted; it appears beside your ASCII face"
-        receipt["message"] = "Your selfie and your image are on the wall."
+        receipt["message"] = "Your ASCII selfie and your image are on the wall."
     return receipt
 
 

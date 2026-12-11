@@ -141,7 +141,11 @@ def test_one_post_carries_ascii_and_an_image(server):
             with urllib.request.urlopen(req, timeout=10) as r:
                 return r.status, json.loads(r.read())
         except urllib.error.HTTPError as e:
-            return e.code, json.loads(e.read() or b"{}")
+            raw = e.read()
+            try:
+                return e.code, json.loads(raw)
+            except ValueError:
+                return e.code, {"error": raw.decode(errors="replace")}
 
     png = io.BytesIO()
     Image.new("RGB", (2, 2), "blue").save(png, format="PNG")
@@ -162,3 +166,17 @@ def test_one_post_carries_ascii_and_an_image(server):
 
     code, plain = post({"who": "ascii only", "art": FACE + "\nplain", "legal": True})
     assert code == 200 and "image" not in plain
+
+    png2 = io.BytesIO()
+    Image.new("RGB", (3, 3), "red").save(png2, format="PNG")
+    code, only = post({"who": "image only", "legal": True,
+                       "image_base64": base64.b64encode(png2.getvalue()).decode()})
+    assert code == 200 and only["image"] == "accepted", only
+    row = json.loads(server.read_text().splitlines()[-1])
+    assert row["kind"] == "image" and row["art"] == "" and row["seed"] == only["seed"]
+    assert list((server.parent / "selfie-private").glob(only["seed"] + "-*.png"))
+
+    assert post({"who": "nothing", "legal": True})[0] == 400
+    code, no_consent = post({"who": "x", "image_base64":
+                             base64.b64encode(png2.getvalue()).decode()})
+    assert code == 400
