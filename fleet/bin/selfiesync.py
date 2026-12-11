@@ -129,7 +129,7 @@ def generated_changes(wall, damned):
             raise ValueError("generated manifest must be an object")
     except FileNotFoundError:
         pairs = {}
-    visible = {r["seed"] for r in wall if r.get("kind") == "ascii"}
+    visible = {r["seed"] for r in wall if r.get("kind") in ("ascii", "image")}
     held = {r.get("seed") for r in selfieuploads.read_records(WALL)
             if r.get("status") == "purgatory"}
     for seed in damned | held:

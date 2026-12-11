@@ -1120,17 +1120,24 @@ def serve(port):
                     # All of them mean a row break.
                     for esc in ("\\n", "%0A", "%0a"):
                         art = art.replace(esc, "\n")
-                if not (20 <= len(art) <= 40_000):
-                    raise ValueError("art 20..40000 chars")
-                # A face has variety in it. An empty grid, a solid wall
-                # of one block, or a lens cap does not — refuse those
-                # rather than hang them.
-                ink = [c for c in art if not c.isspace()]
-                if len(ink) < 40 or len(set(ink)) < 2:
-                    raise ValueError("not a face")
+                # ASCII, an image, or both. With no ASCII the image is
+                # the face; with ASCII it must still be a face.
+                if art.strip() or body.get("image_base64") is None:
+                    if not (20 <= len(art) <= 40_000):
+                        raise ValueError("art 20..40000 chars")
+                    # A face has variety in it. An empty grid, a solid wall
+                    # of one block, or a lens cap does not — refuse those
+                    # rather than hang them.
+                    ink = [c for c in art if not c.isspace()]
+                    if len(ink) < 40 or len(set(ink)) < 2:
+                        raise ValueError("not a face")
+                else:
+                    art = ""
                 who = _clean(body.get("who"), 40) or "anonymous"
                 kind = body.get("kind")
                 kind = kind if kind in ("ascii", "photo") else "ascii"
+                if not art:
+                    kind = "image"
                 stamp = body.get("stamp")
                 stamp = stamp if isinstance(stamp, dict) else {}
                 # The declaration. Absurd on its face, and the absurdity
@@ -1141,8 +1148,21 @@ def serve(port):
             except Exception:
                 self.send_error(400)
                 return
+            image = None
+            if body.get("image_base64") is not None:
+                # Same POST, same consent. The image need not match the
+                # ASCII; checked fully before anything is hung.
+                import selfieuploads
+                try:
+                    image = selfieuploads.prepare(
+                        {"image_base64": body.get("image_base64"),
+                         "alt": body.get("alt") or who, "legal": True})
+                except (ValueError, TypeError) as exc:
+                    self._send(json.dumps({"error": str(exc)}).encode(),
+                               "application/json", code=400)
+                    return
             import hashlib
-            seed = hashlib.sha256(art.encode()).hexdigest()
+            seed = hashlib.sha256(art.encode() if art else image[0]).hexdigest()
             rec = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                    "who": who, "kind": kind, "seed": seed,
                    "stamp": stamp, "art": art,
@@ -1156,7 +1176,9 @@ def serve(port):
                 "FLEET_SELFIES", FLEET / "data" / "selfies.jsonl"))
             try:
                 import selfieuploads
-                author_token = selfieuploads.append_face(rec, f)
+                selfieuploads.append_face(rec, f)
+                if image:
+                    selfieuploads.store(seed, *image)
             except Exception:
                 self.send_error(500)
                 return
@@ -1167,7 +1189,7 @@ def serve(port):
                     origin="visitor" if self._remote() else "operator",
                     layer=4 if self._remote() else 0)
             self._send(json.dumps(selfieuploads.submission_receipt(
-                           who, seed, author_token, kind)).encode(),
+                           who, seed, kind=kind, image=bool(image))).encode(),
                        "application/json")
             _mirror_wall()
 
@@ -1249,7 +1271,8 @@ def serve(port):
             self.send_response(204)
             self.send_header("Access-Control-Allow-Origin", "*")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+            self.send_header("Access-Control-Allow-Headers",
+                             "Content-Type, Authorization, X-Legal, X-Alt")
             self.send_header("Access-Control-Max-Age", "86400")
             self.end_headers()
 
@@ -1781,6 +1804,20 @@ def serve(port):
                            "application/json")
                 return
 
+            if path == "/api/selfies/next":
+                # Courtesy lines are for the operator. A remote caller learns
+                # the door is open and how many arrived, never the words.
+                # The words would become the next agent's brief.
+                import selfieuploads
+                if self._remote():
+                    self._send(json.dumps(
+                        {"open": True, "received": selfieuploads.count_next()}
+                    ).encode(), "application/json")
+                else:
+                    self._send(json.dumps(selfieuploads.list_next()).encode(),
+                               "application/json")
+                return
+
             if path == "/api/selfies":
                 # The public gallery feed. Same medium as the machines'
                 # self-portraits: 80 columns of characters, a block stamp,
@@ -2293,6 +2330,11 @@ def serve(port):
                 self._rooms_post(path)
                 return
 
+            if path.startswith("/api/selfies/") and path.endswith("/next"):
+                import selfieuploads
+                selfieuploads.handle_next(self, path)
+                return
+
             if path.startswith("/api/selfies/") and path.endswith("/interpretation"):
                 import selfieuploads
                 if selfieuploads.handle_post(self, path):
@@ -2469,7 +2511,8 @@ def serve(port):
                     return
                 try:
                     n = int(self.headers.get("Content-Length") or 0)
-                    if n > 200_000:
+                    # An image may ride along with the ASCII.
+                    if n > 9 * 1024 * 1024:
                         self.send_error(413)
                         return
                     body = json.loads(self.rfile.read(n).decode())

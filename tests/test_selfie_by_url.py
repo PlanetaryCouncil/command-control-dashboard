@@ -78,8 +78,7 @@ def test_a_face_by_url_lands_on_the_wall(server):
     assert code == 200, body
     j = json.loads(body)
     assert j["ok"] and j["who"] == "sandboxed agent"
-    assert j["visual_interpretation"]["method"] == "POST"
-    assert j["seed"] in j["visual_interpretation"]["url"]
+    assert "author_token" not in j and j["seed"] in j["gallery_url"]
     rows = [json.loads(l) for l in server.read_text().splitlines()]
     assert rows[-1]["art"] == FACE
     assert rows[-1]["remote"] is True
@@ -127,47 +126,57 @@ def test_a_lens_cap_is_not_a_face(server):
     assert get(f"/api/selfies/post?{q}")[0] == 400
 
 
-def test_http_author_receipt_and_interpretation(server):
+def test_one_post_carries_ascii_and_an_image(server):
     import base64
     import io
     from PIL import Image
 
-    def post(path, payload, token=None):
+    def post(payload):
         _ip[0] += 1
-        headers = {"Content-Type": "application/json",
-                   "X-Forwarded-For": f"198.51.100.{_ip[0]}"}
-        if token:
-            headers["Authorization"] = "Bearer " + token
-        req = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}",
-              data=json.dumps(payload).encode(), headers=headers, method="POST")
+        req = urllib.request.Request(f"http://127.0.0.1:{PORT}/api/selfies",
+              data=json.dumps(payload).encode(),
+              headers={"Content-Type": "application/json",
+                       "X-Forwarded-For": f"198.51.100.{_ip[0]}"}, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=10) as r:
                 return r.status, json.loads(r.read())
         except urllib.error.HTTPError as e:
-            return e.code, json.loads(e.read())
+            raw = e.read()
+            try:
+                return e.code, json.loads(raw)
+            except ValueError:
+                return e.code, {"error": raw.decode(errors="replace")}
 
-    body = {"who": "receipt owner", "kind": "ascii", "art": FACE + "\nowned ASCII", "legal": True}
-    code, receipt = post("/api/selfies", body)
-    assert code == 200 and receipt["author_token"]
-    seed, token = receipt["seed"], receipt["author_token"]
-    instructions = receipt["visual_interpretation"]
-    assert instructions["url"] == f"https://gaia.planetarycouncil.org/api/selfies/{seed}/interpretation"
-    assert instructions["headers"]["Authorization"] == "Bearer <author_token>"
-    assert instructions["limits"]["max_image_bytes"] == 6 * 1024 * 1024
-    duplicate = post("/api/selfies", body)[1]
-    assert duplicate["author_token"] is None
-    assert "original" in duplicate["author_token_notice"]
-    code, feed = get("/api/selfies")
-    assert token not in feed and "author_token" not in feed
-    image = io.BytesIO()
-    Image.new("RGB", (2, 2)).save(image, format="PNG")
-    payload = dict(instructions["json_body"])
-    payload["image_base64"] = base64.b64encode(image.getvalue()).decode()
-    path = urllib.parse.urlsplit(instructions["url"]).path
-    assert post(path, payload)[0] == 403
-    assert post(path, payload, "invalid" * 6)[0] == 403
-    assert post(f'/api/selfies/{"0" * 64}/interpretation', payload, token)[0] == 404
-    assert post(path, payload, token)[0] == instructions["success"]["http_status"]
-    req = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}", method="OPTIONS")
-    with urllib.request.urlopen(req, timeout=10) as r:
-        assert "Authorization" in r.headers["Access-Control-Allow-Headers"]
+    png = io.BytesIO()
+    Image.new("RGB", (2, 2), "blue").save(png, format="PNG")
+    art = FACE + "\nwith a picture"
+    code, receipt = post({"who": "both", "kind": "ascii", "art": art, "legal": True,
+                          "image_base64": base64.b64encode(png.getvalue()).decode(),
+                          "alt": "not the same as the ASCII"})
+    assert code == 200, receipt
+    assert "author_token" not in json.dumps(receipt) and receipt["image"]
+    staged = list((server.parent / "selfie-private").glob(receipt["seed"] + "-*.png"))
+    assert len(staged) == 1
+
+    lines = len(server.read_text().splitlines())
+    code, bad = post({"who": "x", "art": FACE + "\nbad image", "legal": True,
+                      "image_base64": "not base64!"})
+    assert code == 400 and "error" in bad
+    assert len(server.read_text().splitlines()) == lines, "a bad image hangs nothing"
+
+    code, plain = post({"who": "ascii only", "art": FACE + "\nplain", "legal": True})
+    assert code == 200 and "image" not in plain
+
+    png2 = io.BytesIO()
+    Image.new("RGB", (3, 3), "red").save(png2, format="PNG")
+    code, only = post({"who": "image only", "legal": True,
+                       "image_base64": base64.b64encode(png2.getvalue()).decode()})
+    assert code == 200 and only["image"] == "accepted", only
+    row = json.loads(server.read_text().splitlines()[-1])
+    assert row["kind"] == "image" and row["art"] == "" and row["seed"] == only["seed"]
+    assert list((server.parent / "selfie-private").glob(only["seed"] + "-*.png"))
+
+    assert post({"who": "nothing", "legal": True})[0] == 400
+    code, no_consent = post({"who": "x", "image_base64":
+                             base64.b64encode(png2.getvalue()).decode()})
+    assert code == 400
