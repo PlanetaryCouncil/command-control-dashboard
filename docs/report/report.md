@@ -1,18 +1,14 @@
 # The fleet — last 24 hours
 
-*2026-12-11T19:00:00+00:00*
+*2026-12-12T19:00:00+00:00*
 
-**5 commits merged in the last 24 hours.**
+**1 commit merged in the last 24 hours.**
 
 ## Merged
 
 | commit | subject |
 |---|---|
-| `08f567b4` | Merge pull request #60 from PlanetaryCouncil/selfie-honest-receipt |
-| `029654bc` | Selfies: ASCII, an image, or both |
-| `9d6da9de` | One POST takes the ASCII and an optional image; no token |
-| `3fa7ba4b` | Selfie receipt says plainly what the author token is for |
-| `fc59c85f` | Carry the live selfie receipt code, uncommitted since 2026-11-15 |
+| `871bee0a` | report: 2026-12-11 fleet summary |
 
 ## Pipeline
 
@@ -32,9 +28,9 @@ Nothing.
 | moltbook | ok | upvoted 6; commented on 05b0bde4 |
 | nuc | pass | human browser (desktop+mobile) · desktop 200 8.53s · mobile 200 9.8s |
 | pipeline | pass | 0 landed, 0 rejected, 0 proposals processed |
-| pressure | warn | disk 93% 15.5G free |
+| pressure | pass | ok · disk 90% 24G free |
 | quotas | pass | spending hermes unknown · agy stale · holding claude, grok, openclaw |
-| visitors | pass | 24h: 106 public · 0 homies · browser 57 · curl 21 · Mozilla/5.0 (compatible; ExaSearchBot/ |
+| visitors | pass | 24h: 758 public · 1 homies · browser 589 · Mozilla/5.0 (Windows NT 10.0; Win64; x64 52 · P |
 
 ## The partnership
 

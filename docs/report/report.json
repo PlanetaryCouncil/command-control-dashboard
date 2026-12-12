@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-11T19:00:00+00:00",
+  "generated_at": "2026-12-12T19:00:00+00:00",
   "window_hours": 24,
-  "since": "2026-12-10T19:00:00+00:00",
+  "since": "2026-12-11T19:00:00+00:00",
   "partnership": [
     {
       "site": "PlanetaryCouncil.org",
@@ -24,37 +24,13 @@
   ],
   "tagline": "We truly build a new civilisation.",
   "commits": {
-    "count": 5,
+    "count": 1,
     "list": [
       {
-        "sha": "08f567b4",
-        "author": "Mars Robertson",
-        "at": "2026-12-11T04:10:05+00:00",
-        "subject": "Merge pull request #60 from PlanetaryCouncil/selfie-honest-receipt"
-      },
-      {
-        "sha": "029654bc",
+        "sha": "871bee0a",
         "author": "Marsita the Ultra",
-        "at": "2026-12-11T03:51:15+00:00",
-        "subject": "Selfies: ASCII, an image, or both"
-      },
-      {
-        "sha": "9d6da9de",
-        "author": "Marsita the Ultra",
-        "at": "2026-12-10T19:26:50+00:00",
-        "subject": "One POST takes the ASCII and an optional image; no token"
-      },
-      {
-        "sha": "3fa7ba4b",
-        "author": "Marsita the Ultra",
-        "at": "2026-12-10T19:14:50+00:00",
-        "subject": "Selfie receipt says plainly what the author token is for"
-      },
-      {
-        "sha": "fc59c85f",
-        "author": "Marsita the Ultra",
-        "at": "2026-12-10T19:13:07+00:00",
-        "subject": "Carry the live selfie receipt code, uncommitted since 2026-11-15"
+        "at": "2026-12-11T19:00:00+00:00",
+        "subject": "report: 2026-12-11 fleet summary"
       }
     ]
   },
@@ -63,15 +39,12 @@
     "stages": {}
   },
   "events": {
-    "count": 9,
+    "count": 6,
     "by_level": {
-      "ok": 6,
-      "info": 2,
-      "warn": 1
+      "ok": 6
     },
     "by_agent": {
-      "visitors": 6,
-      "fleet": 3
+      "visitors": 6
     }
   },
   "needs_you": [],
@@ -114,21 +87,21 @@
     },
     {
       "worker": "pressure",
-      "status": "warn",
-      "last_run": "2026-12-11T18:55:05Z",
-      "summary": "disk 93% 15.5G free"
+      "status": "pass",
+      "last_run": "2026-12-12T18:57:18Z",
+      "summary": "ok \u00b7 disk 90% 24G free"
     },
     {
       "worker": "quotas",
       "status": "pass",
-      "last_run": "2026-12-11T18:55:05Z",
+      "last_run": "2026-12-12T18:57:18Z",
       "summary": "spending hermes unknown \u00b7 agy stale \u00b7 holding claude, grok, openclaw"
     },
     {
       "worker": "visitors",
       "status": "pass",
-      "last_run": "2026-12-11T18:59:30+00:00",
-      "summary": "24h: 106 public \u00b7 0 homies \u00b7 browser 57 \u00b7 curl 21 \u00b7 Mozilla/5.0 (compatible; ExaSearchBot/1. 5 \u00b7 Mozilla/5.0 (compatible; ibou-search/2.0 3 \u00b7 grok-selfie/1.0 3 "
+      "last_run": "2026-12-12T18:21:59+00:00",
+      "summary": "24h: 758 public \u00b7 1 homies \u00b7 browser 589 \u00b7 Mozilla/5.0 (Windows NT 10.0; Win64; x64 52 \u00b7 Python-urllib/3.11 45 \u00b7 Mozilla/5.0 (Macintosh; Intel Mac OS X 1 28 \u00b7 M"
     }
   ],
   "proposals_total": 261
