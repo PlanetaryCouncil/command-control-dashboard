@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-13T19:00:00+00:00",
+  "generated_at": "2026-12-14T19:00:00+00:00",
   "window_hours": 24,
-  "since": "2026-12-12T19:00:00+00:00",
+  "since": "2026-12-13T19:00:00+00:00",
   "partnership": [
     {
       "site": "PlanetaryCouncil.org",
@@ -27,10 +27,10 @@
     "count": 1,
     "list": [
       {
-        "sha": "a50c44ab",
+        "sha": "65518d39",
         "author": "Marsita the Ultra",
-        "at": "2026-12-12T19:00:00+00:00",
-        "subject": "report: 2026-12-12 fleet summary"
+        "at": "2026-12-13T19:00:00+00:00",
+        "subject": "report: 2026-12-13 fleet summary"
       }
     ]
   },
@@ -39,12 +39,12 @@
     "stages": {}
   },
   "events": {
-    "count": 7,
+    "count": 6,
     "by_level": {
-      "ok": 7
+      "ok": 6
     },
     "by_agent": {
-      "visitors": 7
+      "visitors": 6
     }
   },
   "needs_you": [],
@@ -87,21 +87,21 @@
     },
     {
       "worker": "pressure",
-      "status": "pass",
-      "last_run": "2026-12-13T18:55:37Z",
-      "summary": "ok \u00b7 disk 89% 25G free"
+      "status": "warn",
+      "last_run": "2026-12-14T18:59:01Z",
+      "summary": "compressor 1.6G"
     },
     {
       "worker": "quotas",
       "status": "pass",
-      "last_run": "2026-12-13T18:55:37Z",
+      "last_run": "2026-12-14T18:59:01Z",
       "summary": "spending hermes unknown \u00b7 agy stale \u00b7 holding claude, grok, openclaw"
     },
     {
       "worker": "visitors",
       "status": "pass",
-      "last_run": "2026-12-13T17:42:52+00:00",
-      "summary": "24h: 204 public \u00b7 2 homies \u00b7 browser 57 \u00b7 Python-urllib/3.11 45 \u00b7 Mozilla/5.0 (Macintosh; Intel Mac OS X 1 40 \u00b7 Mozilla/5.0 (Windows NT 10.0; Win64; x64 31 \u00b7 bi"
+      "last_run": "2026-12-14T17:35:46+00:00",
+      "summary": "24h: 180 public \u00b7 1 homies \u00b7 Mozilla/5.0 (Windows NT 10.0; Win64; x64 52 \u00b7 Python-urllib/3.11 45 \u00b7 browser 31 \u00b7 Mozilla/5.0 (Macintosh; Intel Mac OS X 1 17 \u00b7 Se"
     }
   ],
   "proposals_total": 261
