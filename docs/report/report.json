@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-14T19:00:00+00:00",
+  "generated_at": "2026-12-15T19:00:01+00:00",
   "window_hours": 24,
-  "since": "2026-12-13T19:00:00+00:00",
+  "since": "2026-12-14T19:00:01+00:00",
   "partnership": [
     {
       "site": "PlanetaryCouncil.org",
@@ -24,15 +24,8 @@
   ],
   "tagline": "We truly build a new civilisation.",
   "commits": {
-    "count": 1,
-    "list": [
-      {
-        "sha": "65518d39",
-        "author": "Marsita the Ultra",
-        "at": "2026-12-13T19:00:00+00:00",
-        "subject": "report: 2026-12-13 fleet summary"
-      }
-    ]
+    "count": 0,
+    "list": []
   },
   "pipeline": {
     "records": 0,
@@ -87,21 +80,21 @@
     },
     {
       "worker": "pressure",
-      "status": "warn",
-      "last_run": "2026-12-14T18:59:01Z",
-      "summary": "compressor 1.6G"
+      "status": "pass",
+      "last_run": "2026-12-15T18:57:18Z",
+      "summary": "ok \u00b7 disk 90% 24G free"
     },
     {
       "worker": "quotas",
       "status": "pass",
-      "last_run": "2026-12-14T18:59:01Z",
+      "last_run": "2026-12-15T18:57:18Z",
       "summary": "spending hermes unknown \u00b7 agy stale \u00b7 holding claude, grok, openclaw"
     },
     {
       "worker": "visitors",
       "status": "pass",
-      "last_run": "2026-12-14T17:35:46+00:00",
-      "summary": "24h: 180 public \u00b7 1 homies \u00b7 Mozilla/5.0 (Windows NT 10.0; Win64; x64 52 \u00b7 Python-urllib/3.11 45 \u00b7 browser 31 \u00b7 Mozilla/5.0 (Macintosh; Intel Mac OS X 1 17 \u00b7 Se"
+      "last_run": "2026-12-15T18:38:43+00:00",
+      "summary": "24h: 775 public \u00b7 1 homies \u00b7 browser 634 \u00b7 Mozilla/5.0 (Windows NT 10.0; Win64; x64 52 \u00b7 Python-urllib/3.11 45 \u00b7 Mozilla/5.0 (Macintosh; Intel Mac OS X 1 20 \u00b7 M"
     }
   ],
   "proposals_total": 261
