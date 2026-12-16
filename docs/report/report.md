@@ -1,12 +1,14 @@
 # The fleet — last 24 hours
 
-*2026-12-15T19:00:01+00:00*
+*2026-12-16T19:00:00+00:00*
 
-**Nothing was merged in the last 24 hours.**
+**1 commit merged in the last 24 hours.**
 
 ## Merged
 
-Nothing.
+| commit | subject |
+|---|---|
+| `d7e89c87` | report: 2026-12-15 fleet summary |
 
 ## Pipeline
 
@@ -28,7 +30,7 @@ Nothing.
 | pipeline | pass | 0 landed, 0 rejected, 0 proposals processed |
 | pressure | pass | ok · disk 90% 24G free |
 | quotas | pass | spending hermes unknown · agy stale · holding claude, grok, openclaw |
-| visitors | pass | 24h: 775 public · 1 homies · browser 634 · Mozilla/5.0 (Windows NT 10.0; Win64; x64 52 · P |
+| visitors | pass | 24h: 519 public · 1 homies · browser 406 · Mozilla/5.0 (Macintosh; Intel Mac OS X 1 42 · M |
 
 ## The partnership
 
