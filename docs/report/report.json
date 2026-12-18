@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-17T19:00:00+00:00",
+  "generated_at": "2026-12-18T19:00:00+00:00",
   "window_hours": 24,
-  "since": "2026-12-16T19:00:00+00:00",
+  "since": "2026-12-17T19:00:00+00:00",
   "partnership": [
     {
       "site": "PlanetaryCouncil.org",
@@ -27,10 +27,10 @@
     "count": 1,
     "list": [
       {
-        "sha": "2e9bdd0c",
+        "sha": "2a818c13",
         "author": "Marsita the Ultra",
-        "at": "2026-12-16T19:00:00+00:00",
-        "subject": "report: 2026-12-16 fleet summary"
+        "at": "2026-12-17T19:00:00+00:00",
+        "subject": "report: 2026-12-17 fleet summary"
       }
     ]
   },
@@ -39,12 +39,12 @@
     "stages": {}
   },
   "events": {
-    "count": 6,
+    "count": 8,
     "by_level": {
-      "ok": 6
+      "ok": 8
     },
     "by_agent": {
-      "visitors": 6
+      "visitors": 8
     }
   },
   "needs_you": [],
@@ -88,20 +88,20 @@
     {
       "worker": "pressure",
       "status": "warn",
-      "last_run": "2026-12-17T18:58:09Z",
-      "summary": "disk 90% 23.3G free"
+      "last_run": "2026-12-18T18:55:46Z",
+      "summary": "compressor 2.4G; disk 90% 22.7G free"
     },
     {
       "worker": "quotas",
       "status": "pass",
-      "last_run": "2026-12-17T18:58:08Z",
+      "last_run": "2026-12-18T18:55:45Z",
       "summary": "spending hermes unknown \u00b7 agy stale \u00b7 holding claude, grok, openclaw"
     },
     {
       "worker": "visitors",
       "status": "pass",
-      "last_run": "2026-12-17T18:57:58+00:00",
-      "summary": "24h: 345 public \u00b7 1 homies \u00b7 browser 268 \u00b7 Mozilla/5.0 (Windows NT 10.0; Win64; x64 52 \u00b7 Mozilla/5.0 (Macintosh; Intel Mac OS X 1 21 \u00b7 Mozilla/5.0 (X11; Linux x"
+      "last_run": "2026-12-18T18:05:25+00:00",
+      "summary": "24h: 1178 public \u00b7 1 homies \u00b7 browser 993 \u00b7 Mozilla/5.0 (Windows NT 10.0; Win64; x64 68 \u00b7 Python-urllib/3.11 45 \u00b7 Mozilla/5.0 (Macintosh; Intel Mac OS X 1 27 \u00b7 "
     }
   ],
   "proposals_total": 261
