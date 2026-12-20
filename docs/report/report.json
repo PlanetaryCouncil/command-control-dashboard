@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-19T19:00:00+00:00",
+  "generated_at": "2026-12-20T19:00:00+00:00",
   "window_hours": 24,
-  "since": "2026-12-18T19:00:00+00:00",
+  "since": "2026-12-19T19:00:00+00:00",
   "partnership": [
     {
       "site": "PlanetaryCouncil.org",
@@ -27,10 +27,10 @@
     "count": 1,
     "list": [
       {
-        "sha": "039e0ac9",
+        "sha": "f14ee149",
         "author": "Marsita the Ultra",
-        "at": "2026-12-18T19:00:00+00:00",
-        "subject": "report: 2026-12-18 fleet summary"
+        "at": "2026-12-19T19:00:00+00:00",
+        "subject": "report: 2026-12-19 fleet summary"
       }
     ]
   },
@@ -39,12 +39,12 @@
     "stages": {}
   },
   "events": {
-    "count": 7,
+    "count": 6,
     "by_level": {
-      "ok": 7
+      "ok": 6
     },
     "by_agent": {
-      "visitors": 7
+      "visitors": 6
     }
   },
   "needs_you": [],
@@ -88,20 +88,20 @@
     {
       "worker": "pressure",
       "status": "warn",
-      "last_run": "2026-12-19T18:57:00Z",
-      "summary": "disk 91% 21.9G free"
+      "last_run": "2026-12-20T18:56:36Z",
+      "summary": "disk 91% 22.0G free"
     },
     {
       "worker": "quotas",
       "status": "pass",
-      "last_run": "2026-12-19T18:57:00Z",
+      "last_run": "2026-12-20T18:56:36Z",
       "summary": "spending hermes unknown \u00b7 agy stale \u00b7 holding claude, grok, openclaw"
     },
     {
       "worker": "visitors",
       "status": "pass",
-      "last_run": "2026-12-19T18:20:58+00:00",
-      "summary": "24h: 839 public \u00b7 1 homies \u00b7 browser 735 \u00b7 Python-urllib/3.11 45 \u00b7 Mozilla/5.0 (compatible; ExaSearchBot/1. 16 \u00b7 SemrushBot 12 \u00b7 Mozilla/5.0 (Windows NT 10.0; W"
+      "last_run": "2026-12-20T18:47:28+00:00",
+      "summary": "24h: 239 public \u00b7 2 homies \u00b7 browser 139 \u00b7 Python-urllib/3.11 45 \u00b7 Mozilla/5.0 (compatible; ExaSearchBot/1. 21 \u00b7 ClaudeBot 10 \u00b7 SemrushBot 6 \u00b7 Censys 4 \u00b7 facebo"
     }
   ],
   "proposals_total": 261
