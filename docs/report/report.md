@@ -1,6 +1,6 @@
 # The fleet — last 24 hours
 
-*2026-12-21T19:00:00+00:00*
+*2026-12-22T19:00:00+00:00*
 
 **1 commit merged in the last 24 hours.**
 
@@ -8,7 +8,7 @@
 
 | commit | subject |
 |---|---|
-| `3dc01d69` | report: 2026-12-20 fleet summary |
+| `f563afa6` | report: 2026-12-21 fleet summary |
 
 ## Pipeline
 
@@ -28,9 +28,9 @@ Nothing.
 | moltbook | ok | upvoted 6; commented on 05b0bde4 |
 | nuc | pass | human browser (desktop+mobile) · desktop 200 8.53s · mobile 200 9.8s |
 | pipeline | pass | 0 landed, 0 rejected, 0 proposals processed |
-| pressure | warn | compressor 2.2G; disk 91% 21.8G free |
+| pressure | warn | compressor 1.6G; disk 91% 21.5G free |
 | quotas | pass | spending hermes unknown · agy stale · holding claude, grok, openclaw |
-| visitors | pass | 24h: 212 public · 1 homies · Mozilla/5.0 (Windows NT 10.0; Win64; x64 78 · Python-urllib/3 |
+| visitors | pass | 24h: 570 public · 4 homies · browser 292 · aiohttp 77 · Mozilla/5.0 (Windows NT 10.0; Win6 |
 
 ## The partnership
 

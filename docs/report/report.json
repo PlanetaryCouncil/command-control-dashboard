@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-21T19:00:00+00:00",
+  "generated_at": "2026-12-22T19:00:00+00:00",
   "window_hours": 24,
-  "since": "2026-12-20T19:00:00+00:00",
+  "since": "2026-12-21T19:00:00+00:00",
   "partnership": [
     {
       "site": "PlanetaryCouncil.org",
@@ -27,10 +27,10 @@
     "count": 1,
     "list": [
       {
-        "sha": "3dc01d69",
+        "sha": "f563afa6",
         "author": "Marsita the Ultra",
-        "at": "2026-12-20T19:00:00+00:00",
-        "subject": "report: 2026-12-20 fleet summary"
+        "at": "2026-12-21T19:00:00+00:00",
+        "subject": "report: 2026-12-21 fleet summary"
       }
     ]
   },
@@ -39,12 +39,12 @@
     "stages": {}
   },
   "events": {
-    "count": 7,
+    "count": 6,
     "by_level": {
-      "ok": 7
+      "ok": 6
     },
     "by_agent": {
-      "visitors": 7
+      "visitors": 6
     }
   },
   "needs_you": [],
@@ -88,20 +88,20 @@
     {
       "worker": "pressure",
       "status": "warn",
-      "last_run": "2026-12-21T18:56:32Z",
-      "summary": "compressor 2.2G; disk 91% 21.8G free"
+      "last_run": "2026-12-22T18:55:48Z",
+      "summary": "compressor 1.6G; disk 91% 21.5G free"
     },
     {
       "worker": "quotas",
       "status": "pass",
-      "last_run": "2026-12-21T18:56:32Z",
+      "last_run": "2026-12-22T18:55:48Z",
       "summary": "spending hermes unknown \u00b7 agy stale \u00b7 holding claude, grok, openclaw"
     },
     {
       "worker": "visitors",
       "status": "pass",
-      "last_run": "2026-12-21T18:49:22+00:00",
-      "summary": "24h: 212 public \u00b7 1 homies \u00b7 Mozilla/5.0 (Windows NT 10.0; Win64; x64 78 \u00b7 Python-urllib/3.11 45 \u00b7 browser 36 \u00b7 Mozilla/5.0 (compatible; ExaSearchBot/1. 22 \u00b7 Mo"
+      "last_run": "2026-12-22T18:24:49+00:00",
+      "summary": "24h: 570 public \u00b7 4 homies \u00b7 browser 292 \u00b7 aiohttp 77 \u00b7 Mozilla/5.0 (Windows NT 10.0; Win64; x64 51 \u00b7 Python-urllib/3.11 45 \u00b7 Mozilla/5.0 (Macintosh; Intel Mac "
     }
   ],
   "proposals_total": 261
