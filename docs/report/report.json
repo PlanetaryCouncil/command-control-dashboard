@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-25T19:00:00+00:00",
+  "generated_at": "2026-12-26T19:00:00+00:00",
   "window_hours": 24,
-  "since": "2026-12-24T19:00:00+00:00",
+  "since": "2026-12-25T19:00:00+00:00",
   "partnership": [
     {
       "site": "PlanetaryCouncil.org",
@@ -27,10 +27,10 @@
     "count": 1,
     "list": [
       {
-        "sha": "a24d2d54",
+        "sha": "cc94ed2b",
         "author": "Marsita the Ultra",
-        "at": "2026-12-24T19:00:00+00:00",
-        "subject": "report: 2026-12-24 fleet summary"
+        "at": "2026-12-25T19:00:00+00:00",
+        "subject": "report: 2026-12-25 fleet summary"
       }
     ]
   },
@@ -39,12 +39,12 @@
     "stages": {}
   },
   "events": {
-    "count": 6,
+    "count": 7,
     "by_level": {
-      "ok": 6
+      "ok": 7
     },
     "by_agent": {
-      "visitors": 6
+      "visitors": 7
     }
   },
   "needs_you": [],
@@ -88,20 +88,20 @@
     {
       "worker": "pressure",
       "status": "warn",
-      "last_run": "2026-12-25T18:57:41Z",
-      "summary": "disk 91% 20.5G free"
+      "last_run": "2026-12-26T18:59:46Z",
+      "summary": "compressor 2.4G; disk 91% 20.1G free"
     },
     {
       "worker": "quotas",
       "status": "pass",
-      "last_run": "2026-12-25T18:57:40Z",
+      "last_run": "2026-12-26T18:59:46Z",
       "summary": "spending hermes unknown \u00b7 agy stale \u00b7 holding claude, grok, openclaw"
     },
     {
       "worker": "visitors",
       "status": "pass",
-      "last_run": "2026-12-25T18:57:57+00:00",
-      "summary": "24h: 782 public \u00b7 2 homies \u00b7 browser 593 \u00b7 Mozilla/5.0 (Windows NT 10.0; Win64; x64 49 \u00b7 Mozilla/5.0 (Macintosh; Intel Mac OS X 1 47 \u00b7 Python-urllib/3.11 45 \u00b7 M"
+      "last_run": "2026-12-26T18:55:04+00:00",
+      "summary": "24h: 308 public \u00b7 2 homies \u00b7 Mozilla/5.0 (Windows NT 10.0; Win64; x64 81 \u00b7 Mozilla/5.0 (Macintosh; Intel Mac OS X 1 78 \u00b7 browser 48 \u00b7 Python-urllib/3.11 45 \u00b7 Mo"
     }
   ],
   "proposals_total": 261
