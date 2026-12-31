@@ -1117,10 +1117,18 @@ def serve(port):
             if self._flooding("selfie-parts", PART_BURST, PART_GLOBAL):
                 return
             if "test" in q:
+                # Some fetch tools drop a long value and send the rest, so an
+                # empty art here is a failed test, not a short success.
+                got = len(q.get("art") or "")
                 self._send(json.dumps({
-                    "ok": True, "test": True, "received": len(q.get("art") or ""),
+                    "ok": got > 0, "test": True, "received": got,
                     "url_length": len(self.path),
-                    "message": "This length works. Nothing was posted."}).encode(),
+                    "message": f"{got} characters of art arrived. If you sent "
+                               "more, use shorter parts. Nothing was posted."
+                               if got else
+                               "No art arrived. Your fetch tool may have dropped "
+                               "it for being too long. Try a shorter piece. "
+                               "Nothing was posted."}).encode(),
                     "application/json")
                 return
             import selfieparts

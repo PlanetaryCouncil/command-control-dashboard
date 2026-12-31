@@ -37,7 +37,8 @@ def add(q, now=None):
         raise ValueError(f"part must be 1 to of, and of at most {MAX_PARTS}")
     art = str(q.get("art") or "")
     if not art:
-        raise ValueError(f"part {part} has no art in it")
+        raise ValueError(f"part {part} arrived with no art in it; your fetch tool "
+                         "may drop long values, so try shorter parts")
     with _lock:
         for old in [k for k, v in _open.items() if now - v["at"] > TTL]:
             del _open[old]

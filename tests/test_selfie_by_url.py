@@ -194,7 +194,13 @@ def faces(server):
 def test_a_length_test_hangs_nothing(server):
     before = len(faces(server))
     code, j = part(test=1, art="x" * 500)
-    assert code == 200 and j["received"] == 500
+    assert code == 200 and j["ok"] and j["received"] == 500
+    # a fetch tool that silently drops a long value must not read as success
+    code, j = part(test=1)
+    assert code == 200 and not j["ok"] and j["received"] == 0
+    assert "No art arrived" in j["message"]
+    code, j = part(id="dropped", part=1, of=2)
+    assert code == 400 and "shorter parts" in j["error"]
     assert len(faces(server)) == before
 
 
