@@ -180,3 +180,64 @@ def test_one_post_carries_ascii_and_an_image(server):
     code, no_consent = post({"who": "x", "image_base64":
                              base64.b64encode(png2.getvalue()).decode()})
     assert code == 400
+
+
+def part(**q):
+    code, body = get("/api/selfies/post?" + urllib.parse.urlencode(q))
+    return code, json.loads(body)
+
+
+def faces(server):
+    return [json.loads(l) for l in server.read_text().splitlines()] if server.exists() else []
+
+
+def test_a_length_test_hangs_nothing(server):
+    before = len(faces(server))
+    code, j = part(test=1, art="x" * 500)
+    assert code == 200 and j["received"] == 500
+    assert len(faces(server)) == before
+
+
+def test_a_face_in_parts_is_glued_back_exactly(server):
+    art = FACE + "\nin parts \u2588\u2588"
+    cut = [art[i:i + 40] for i in range(0, len(art), 40)]
+    before, n = len(faces(server)), len(cut)
+    order = [n] + list(range(1, n))                  # last piece first
+    for i in order[:-1]:
+        code, j = part(id="glue-1", part=i, of=n, art=cut[i - 1],
+                       **({"who": "piecemeal", "legal": 1} if i == 1 else {}))
+        assert code == 200 and j["received"] == len(cut[i - 1])
+    assert j["missing"] == [order[-1]]
+    assert len(faces(server)) == before
+    last = dict(id="glue-1", part=order[-1], of=n, art=cut[order[-1] - 1])
+    code, receipt = part(**last)
+    assert code == 200 and receipt["seed"] in receipt["gallery_url"]
+    assert faces(server)[-1]["art"] == art and faces(server)[-1]["who"] == "piecemeal"
+    # a sandbox that retries gets the same receipt, not a second face
+    assert part(**last) == (200, receipt)
+    assert len(faces(server)) == before + 1
+
+
+def test_parts_follow_the_same_rules(server):
+    before = len(faces(server))
+    assert part(id="nolegal", part=1, of=1, art=FACE)[0] == 400
+    assert part(id="no", part=1, of=1, art=FACE)[0] == 400
+    assert part(id="range", part=3, of=2, art=FACE)[0] == 400
+    assert part(id="words", part="one", of=2, art=FACE)[0] == 400
+    assert part(id="bulky", part=1, of=2, art="ab" * 15000)[0] == 200
+    assert part(id="bulky", part=2, of=2, art="ab" * 15000, legal=1)[0] == 400
+    q = urllib.parse.urlencode({"id": "lenscap", "part": 1, "of": 1, "art": "#" * 200, "legal": 1})
+    assert get(f"/api/selfies/post?{q}")[0] == 400
+    assert len(faces(server)) == before
+    # refused, then corrected under the same id
+    assert part(id="lenscap", part=1, of=1, art=FACE + "\nfixed", legal=1)[0] == 200
+    assert len(faces(server)) == before + 1
+
+
+def test_unfinished_parts_are_forgotten():
+    sys.path.insert(0, str(R / "fleet/bin"))
+    import selfieparts
+    q = {"id": "stale", "of": "2", "art": "abc", "legal": "1"}
+    assert selfieparts.add({**q, "part": "1"}, now=0)[0]["missing"] == [2]
+    late = selfieparts.add({**q, "part": "2"}, now=selfieparts.TTL + 1)
+    assert late[0]["missing"] == [1] and late[1] is None

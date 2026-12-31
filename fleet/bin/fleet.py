@@ -884,6 +884,10 @@ RATE = {}
 RATE_WINDOW = 600.0   # ten minutes
 RATE_BURST = 5        # per visitor, per window
 RATE_GLOBAL = 60      # everyone together, per window
+# One selfie in small pieces is many fetches, so pieces get their own, wider
+# limit. The finished face still counts as one write on the wall.
+PART_BURST = 300
+PART_GLOBAL = 1500
 
 
 def _redact_processes(snap):
@@ -1104,6 +1108,38 @@ def serve(port):
             except OSError:
                 pass                     # the tab went away mid-stream
 
+        def _selfie_in_parts(self, q):
+            """A long face over short URLs. See selfieparts.py.
+
+            ?test=1 hangs nothing: it only says how much art got through,
+            so an agent can find the longest URL its sandbox allows.
+            """
+            if self._flooding("selfie-parts", PART_BURST, PART_GLOBAL):
+                return
+            if "test" in q:
+                self._send(json.dumps({
+                    "ok": True, "test": True, "received": len(q.get("art") or ""),
+                    "url_length": len(self.path),
+                    "message": "This length works. Nothing was posted."}).encode(),
+                    "application/json")
+                return
+            import selfieparts
+            try:
+                reply, body = selfieparts.add(q)
+            except ValueError as exc:
+                self._send(json.dumps({"error": str(exc)}).encode(),
+                           "application/json", code=400)
+                return
+            if body is None:
+                self._send(json.dumps(reply).encode(), "application/json")
+                return
+            receipt = None
+            try:
+                if not self._flooding("selfies"):
+                    receipt = self._hang_selfie(body)
+            finally:
+                selfieparts.finish(q["id"], receipt)
+
         def _hang_selfie(self, body):
             """Validate a face and hang it on the wall.
 
@@ -1188,10 +1224,11 @@ def serve(port):
                     f"[selfies] a face joined the gallery: {who!r}",
                     origin="visitor" if self._remote() else "operator",
                     layer=4 if self._remote() else 0)
-            self._send(json.dumps(selfieuploads.submission_receipt(
-                           who, seed, kind=kind, image=bool(image))).encode(),
-                       "application/json")
+            receipt = selfieuploads.submission_receipt(
+                who, seed, kind=kind, image=bool(image))
             _mirror_wall()
+            self._send(json.dumps(receipt).encode(), "application/json")
+            return receipt
 
         def _take_cv(self, body):
             """Take a CV, from a human or an agent, and hold it for reading.
@@ -1391,7 +1428,7 @@ def serve(port):
             peer = self.client_address[0] if self.client_address else "?"
             return fwd.split(",")[-1].strip() or peer
 
-        def _flooding(self, bucket):
+        def _flooding(self, bucket, burst=RATE_BURST, total=RATE_GLOBAL):
             """A public pad needs a queue discipline, not a lock.
 
             The operator (local) is never limited — they cannot spam their
@@ -1414,7 +1451,7 @@ def serve(port):
             me = self._caller()
             mine = hits.get(me, [])
             everyone = sum(len(v) for v in hits.values())
-            if len(mine) >= RATE_BURST or everyone >= RATE_GLOBAL:
+            if len(mine) >= burst or everyone >= total:
                 self.send_response(429)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Retry-After", str(int(RATE_WINDOW)))
@@ -1756,12 +1793,16 @@ def serve(port):
                 # A face by URL alone. For the agent whose only tool is
                 # "fetch this address": ?who=&art=&legal=1, rows split by
                 # %0A or a literal \n. Same rules, same wall as the POST.
-                if self._flooding("selfies"):
-                    return
                 from urllib.parse import parse_qs
                 q = parse_qs(self.path.partition("?")[2],
                              keep_blank_values=True)
-                self._hang_selfie({k: v[0] for k, v in q.items()})
+                q = {k: v[0] for k, v in q.items()}
+                if "test" in q or "part" in q or "of" in q:
+                    self._selfie_in_parts(q)
+                    return
+                if self._flooding("selfies"):
+                    return
+                self._hang_selfie(q)
                 return
 
             if path == "/api/cvs/post":
