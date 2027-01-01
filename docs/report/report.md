@@ -1,16 +1,12 @@
 # The fleet — last 24 hours
 
-*2026-12-31T19:00:00+00:00*
+*2027-01-01T19:00:05+00:00*
 
-**3 commits merged in the last 24 hours.**
+**Nothing was merged in the last 24 hours.**
 
 ## Merged
 
-| commit | subject |
-|---|---|
-| `3deb6198` | Selfie length test: no art received is a failure, not a pass |
-| `5d7756e0` | Let a selfie arrive in parts, for sandboxes that cap URL length |
-| `f3a8cff2` | report: 2026-12-30 fleet summary |
+Nothing.
 
 ## Pipeline
 
@@ -30,9 +26,9 @@ Nothing.
 | moltbook | ok | upvoted 6; commented on 05b0bde4 |
 | nuc | pass | human browser (desktop+mobile) · desktop 200 8.53s · mobile 200 9.8s |
 | pipeline | pass | 0 landed, 0 rejected, 0 proposals processed |
-| pressure | warn | compressor 1.7G; disk 92% 19.7G free |
+| pressure | warn | compressor 2.0G; disk 91% 20.7G free |
 | quotas | pass | spending hermes unknown · agy stale · holding claude, grok, openclaw |
-| visitors | pass | 24h: 941 public · 2 homies · browser 566 · Python-urllib/3.11 155 · Mozilla/5.0 (Windows N |
+| visitors | pass | 24h: 424 public · 3 homies · browser 242 · Python-urllib/3.11 63 · Mozilla/5.0 (Macintosh; |
 
 ## The partnership
 
